@@ -1,5 +1,5 @@
 package ArrayList;
-//顺序表
+//顺序表1
 public class ArrayList
 {
     /*表头数据结构*/
