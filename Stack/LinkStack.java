@@ -1,6 +1,6 @@
 package Stack;
 /*
-链式栈
+链式栈1
  */
 public class LinkStack<T>
 {
