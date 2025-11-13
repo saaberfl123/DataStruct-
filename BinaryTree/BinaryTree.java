@@ -1,7 +1,5 @@
 package BinaryTree;
-
 import com.sun.source.tree.Tree;
-
 /*
 二叉树的定义以及遍历
 */
