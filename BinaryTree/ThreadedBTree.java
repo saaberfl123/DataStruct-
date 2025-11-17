@@ -146,7 +146,4 @@ class ThreadedBTree
         tree.inOrdering(tree.root);
         tree.inOrdered2();
     }
-
-
-
 }

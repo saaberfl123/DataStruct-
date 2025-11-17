@@ -48,6 +48,58 @@ public class BinarySearchTree
     {
         this.root=insert(root,val);
     }
+    /* 递归删除 对内接口 */
+    private Node delete(Node NowNode,int val)
+    {
+        if(NowNode != null)
+        {
+            if (val > NowNode.data)
+            {
+                NowNode.right=delete(NowNode.right, val);
+            }
+            else if (val < NowNode.data)
+            {
+                NowNode.left=delete(NowNode.left, val);
+            }
+            else
+            {
+                //处理度为0/1的节点
+                //度为0 直接返回null 覆盖上一个节点
+                //度为1 返回非空的的那侧子树的根节点覆盖上一个节点
+
+                //如果左侧为空,返回右侧
+                if(NowNode.left==null)
+                {
+                    return NowNode.right;
+                }
+                //右侧为空,那么就返回左侧
+                else if(NowNode.right==null)
+                {
+                    return NowNode.left;
+                }
+                //处理度为2的节点 找后继节点 右子树中最小的节点(极左) 必定是度为0/1
+                //后继节点覆盖需要删除的节点,并且删除后继节点 注意 度为二是删除的是后继节点而非是当前节点,把矛盾转化了
+                else
+                {
+                    Node temp = NowNode.right;
+                    while(temp.left!=null)
+                    {
+                        temp = temp.left;
+                    }
+                    NowNode.data=temp.data;
+                    delete(temp,NowNode.data);
+                }
+            }
+            //如果不是删除的节点,归时就要返回当前节点
+            return NowNode;
+        }
+        return null;
+    }
+    /* 递归删除 对外接口 */
+    public void deleteVal(int val)
+    {
+        this.root=delete(root,val);
+    }
     /* 查找某个数是否存在 */
     public boolean contains(int val)
     {
@@ -99,20 +151,9 @@ public class BinarySearchTree
         bst.insertBSTree(130);
         bst.insertBSTree(120);
         bst.insertBSTree(121);
+        bst.deleteVal(121);
         bst.inOrder(bst.root);
         System.out.println();
         System.out.println(bst.height(bst.root));
     }
-
-
-
-
-
-
-
-
-
-
-
-
 }
