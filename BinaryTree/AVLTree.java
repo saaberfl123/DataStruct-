@@ -68,7 +68,87 @@ public class AVLTree {
         x.height=Math.max(h(x.left),h(x.right))+1;
         return x;
     }
-
+    /* 删除 对内接口 */
+    private node deleteNode(node NowNode,int val)
+    {
+        if(NowNode==null)
+            return null;
+        if(NowNode.data>val)
+        {
+            NowNode.left=deleteNode(NowNode.left,val);
+        }
+        else if(NowNode.data<val)
+        {
+            NowNode.right=deleteNode(NowNode.right,val);
+        }
+        else //找到了val
+        {
+            //度为0或1
+            if(NowNode.left==null||NowNode.right==null)
+            {
+                if(NowNode.left==null)
+                    return NowNode.right;
+                return NowNode.left;
+            }
+            //度为2
+            else
+            {
+                node temp = NowNode.right;
+                //找后继节点 右子树的极小值
+                while(temp.left!=null)
+                {
+                    temp=temp.left;
+                }
+                NowNode.data=temp.data;
+                //再次删除
+                deleteNode(NowNode.right,temp.data);
+            }
+        }
+        //更新高度 如果发现失衡
+        NowNode.height=Math.max(h(NowNode.left),h(NowNode.right))+1;
+        int balance1=h(NowNode.left)-h(NowNode.right);
+        /* 第一个R */
+        if(balance1<=-2){
+            int balance2=h(NowNode.right.left)-h(NowNode.right.right);
+            /* 第二个R */
+            if(balance2<=-1){
+                return leftRound(NowNode);
+            }
+            /* 第二个L */
+            else if(balance2>=1){
+                NowNode.right=rightRound(NowNode.right);//先将右子树左转变成RR
+                return leftRound(NowNode);
+            }
+        }
+        /* 第一个L */
+        if(balance1>=2){
+            int balance2=h(NowNode.left.left)-h(NowNode.left.right);
+            /* 第二个L */
+            if(balance2>=1){
+                return rightRound(NowNode);
+            }
+            /* 第二个R */
+            else if(balance2<=-1){
+                NowNode.left=leftRound(NowNode.left);//先将左子树右转变成LL
+                return rightRound(NowNode);
+            }
+        }
+        //正常情况就直接返回当前节点
+        return NowNode;
+    }
+    /* 删除 对外接口 */
+    public void deleteNode(int val)
+    {
+        this.root = deleteNode(root,val);
+    }
+    public void inorder(node node)
+    {
+        if(node==null)
+            return;
+        inorder(node.left);
+        System.out.print(node.data+" ");
+        inorder(node.right);
+    }
     /* 插入 对内接口 */
     public node insert(node NowNode,int data) {
         if(NowNode==null) {
@@ -126,6 +206,9 @@ public class AVLTree {
         tree.insert(40);
         tree.insert(45);
         tree.insert(41);
+        tree.deleteNode(20);
+        tree.deleteNode(30);
+        tree.inorder(tree.root);
     }
 
 
