@@ -1,5 +1,3 @@
-package UnionFindSet;
-
 public class QuickUnion
 {
     //按数量合并

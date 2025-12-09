@@ -1,4 +1,3 @@
-package UnionFindSet;
 /*
 并查集的快速查找
  */

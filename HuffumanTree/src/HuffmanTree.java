@@ -1,4 +1,3 @@
-package HuffumanTree;
 /**
 哈夫曼树 用于解决编码问题
  */

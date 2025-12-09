@@ -1,4 +1,3 @@
-package BinaryTree;
 /*
 二叉平衡树
  */

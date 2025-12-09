@@ -1,4 +1,3 @@
-package BinaryTree;
 /*
 二叉搜索树
 大的放右边,小的放左边
