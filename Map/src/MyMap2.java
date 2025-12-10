@@ -1,0 +1,155 @@
+import java.util.Map;
+
+/*
+邻接表
+ */
+/* 边节点定义 */
+class edgeNode
+{
+    int index;      //相应元素的下标
+    int weight;     //权重
+    edgeNode next;  //下一个节点的指针
+
+    public edgeNode(int index, int weight, edgeNode next)
+    {
+        this.index = index;
+        this.weight = weight;
+        this.next = next;
+    }
+}
+    /* 顶点定义 */
+class head
+ {
+    String show;
+    //指向第一个节点
+    edgeNode firstEdge;
+    head(String show, edgeNode firstEdge)
+    {
+        this.show = show;
+        this.firstEdge = firstEdge;
+    }
+}
+public class MyMap2
+{
+    int isDirection;
+    head[] MapHead;
+    int[] isVisited;
+    int edgeNum;
+    int HeadNum;
+    public MyMap2(String[] show,int isDirection)
+    {
+        this.isDirection = isDirection;
+        HeadNum = show.length;
+        MapHead = new head[HeadNum];
+        isVisited = new int[HeadNum];
+        edgeNum = 0;
+        for(int i = 0; i < HeadNum; i++)
+        {
+            MapHead[i] = new head(show[i],null);
+            isVisited[i]=0;
+        }
+    }
+    /* 连接 index1--->index2 */
+    public void addMyMap2(int index1,int index2,int weight)
+    {
+        edgeNode newNode = new edgeNode(index2,weight,MapHead[index1].firstEdge);
+        MapHead[index1].firstEdge=newNode;
+        edgeNum++;
+        //若无向
+        if(isDirection==0)
+        {
+            edgeNode newNode1 = new edgeNode(index1,weight,MapHead[index2].firstEdge);
+            MapHead[index2].firstEdge=newNode1;
+            edgeNum++;
+        }
+    }
+
+    /* 访问 */
+    public void visitNode(int index)
+    {
+        System.out.print(MapHead[index].show+"   ");
+    }
+
+    /* DFS */
+    public void DFS(int index)
+    {
+        visitNode(index);
+        isVisited[index]=1;
+        edgeNode temp = MapHead[index].firstEdge;
+        while(temp!=null)
+        {
+            //如果未访问
+            if(isVisited[temp.index]==0)
+                DFS(temp.index);
+            temp=temp.next;
+        }
+    }
+    /* 清空已经访问的数组 */
+    public void initArr()
+    {
+        this.isVisited=new int[HeadNum];
+    }
+
+    /* BFS */
+    public void BFS(int index)
+    {
+        int front=0,rear=0;
+        int[] queue=new int[HeadNum];
+        /* 初始化队列 */
+        rear=(rear+1)%HeadNum;
+        queue[rear]=index;
+        isVisited[index]=1;
+        while(front!=rear)
+        {
+            //取任务
+            front=(front+1)%HeadNum;
+            edgeNode temp = MapHead[queue[front]].firstEdge;
+            visitNode(queue[front]);
+            //存任务
+            while(temp!=null)
+            {
+                if(isVisited[temp.index]==0)
+                {
+                    isVisited[temp.index]=1;
+                    rear=(rear+1)%HeadNum;
+                    queue[rear]=temp.index;
+                }
+                temp=temp.next;
+            }
+        }
+    }
+
+
+
+    public static void main(String[] args)
+    {
+        String[] nodeNames= {"A","B","C","D","E"};
+        MyMap2 map = new MyMap2(nodeNames,1);
+        map.addMyMap2(0,4,1);
+        map.addMyMap2(0,3,1);
+        map.addMyMap2(0,1,1);
+        map.addMyMap2(1,4,1);
+        map.addMyMap2(1,2,1);
+        map.addMyMap2(2,0,1);
+        map.addMyMap2(3,2,1);
+        //map.DFS(0);
+        map.initArr();
+        map.BFS(0);
+        System.out.println();
+    }
+
+
+
+
+
+
+
+
+
+    }
+
+
+
+
+
+
