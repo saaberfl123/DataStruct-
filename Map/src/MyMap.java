@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 /*
 图的邻接矩阵存储和DFS BFS 遍历
  */
@@ -17,9 +19,39 @@ public class MyMap
     //元素个数
     private int elementNum;
 
+    //边个数
+    private int edgeNum;
+
+    //边定义
+    public class edge implements Comparable<edge>
+    {
+        int tailIndex;
+        int headIndex;
+        int weight;
+
+        public edge(int tailIndex, int headIndex, int weight)
+        {
+            this.tailIndex = tailIndex;
+            this.headIndex = headIndex;
+            this.weight = weight;
+        }
+
+        @Override
+        public int compareTo(edge o)
+        {
+            return weight-o.weight;
+        }
+    }
+
+    //边集数组
+    public edge[] edges;
+
+
+
     //初始化
     public MyMap(String[] show,int isDirection)
     {
+        this.elementNum=0;
         this.isDirection=isDirection;
         this.show =show;
         elementNum=show.length;
@@ -41,6 +73,7 @@ public class MyMap
         if(weight<=0||index1==index2||index1<0||index2<0||index1>=elementNum||index2>=elementNum)
             return;
         edge[index1][index2]=weight;
+        edgeNum++;
         if(isDirection==0)
             edge[index2][index1]=weight;
     }
@@ -94,13 +127,75 @@ public class MyMap
                 }
             }
         }
-
-
-
-
-
     }
 
+    //获取边集数组
+    public void getEdges()
+    {
+        edges=new edge[edgeNum];
+        int count=0;
+        for(int i=0;i<elementNum;i++)
+        {
+            for(int j=i+1;j<elementNum;j++)     //上三角
+            {
+                if (edge[i][j] > 0)
+                {
+                    edges[count++]=new edge(i,j,edge[i][j]);
+                }
+            }
+        }
+    }
+
+    //对边集数组进行排序
+    public void edgesSort()
+    {
+        Arrays.sort(edges);
+    }
+
+    //初始化并查集
+    private int[] group=new int[elementNum];
+
+    //查找组ID
+    private int FindRoot(int index)
+    {
+        while(index !=group[index])
+        {
+            index=group[index];
+        }
+        return index;
+    }
+
+    //Kruskal算法
+    public void Kruskal()
+    {
+        int minSum=0;
+        group=new int[elementNum];
+        //结果数组
+        edge[] result=new edge[elementNum-1];
+        for(int i=0;i<elementNum;i++)
+        {
+              group[i]=i;
+        }
+        int count=0;
+        //开始选边
+        for(int i=0;i<edgeNum;i++)
+        {
+            int aRoot=FindRoot(edges[i].tailIndex);
+            int bRoot=FindRoot(edges[i].headIndex);
+            if(aRoot!=bRoot)
+            {
+                minSum+=edges[i].weight;
+                result[count++]=edges[i];
+                group[bRoot]=group[aRoot];
+            }
+            if(count==elementNum-1)break;
+        }
+        for(int i=0;i<elementNum-1;i++)
+        {
+            System.out.println(show[result[i].tailIndex]+"---("+result[i].weight+")---"+show[result[i].headIndex]);
+        }
+        System.out.println(minSum);
+    }
 
 
 
