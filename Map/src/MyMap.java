@@ -62,7 +62,7 @@ public class MyMap
             isVisited[i]=0;
             for (int j = 0; j < elementNum; j++)
             {
-                edge[i][j]=0;
+                edge[i][j]=Integer.MAX_VALUE;
             }
         }
     }
@@ -138,7 +138,7 @@ public class MyMap
         {
             for(int j=i+1;j<elementNum;j++)     //上三角
             {
-                if (edge[i][j] > 0)
+                if (edge[i][j] > 0&&edge[i][j]<Integer.MAX_VALUE)
                 {
                     edges[count++]=new edge(i,j,edge[i][j]);
                 }
@@ -196,6 +196,70 @@ public class MyMap
         }
         System.out.println(minSum);
     }
+
+    //Prim算法
+    public void Prim(int startV)
+    {
+        int total=0;
+        edge[] PrimEdge=new edge[elementNum-1];
+        int[] cost=new int[elementNum];//权值数组
+        int[] from=new int[elementNum];//从哪个元素来
+        int[] mark=new int[elementNum];//是否激活
+        //初始化各个信息
+        for(int i=0;i<elementNum;i++)
+        {
+            cost[i]=Integer.MAX_VALUE;
+            from[i]=-1;
+            mark[i]=0;
+        }
+        mark[startV]=1;//初始点被激活
+        //初始化该点的各个信息
+        for(int i=0;i<elementNum;i++)
+        {
+            if(edge[startV][i]<Integer.MAX_VALUE&&edge[startV][i]!=0)
+            {
+                cost[i]=edge[startV][i];
+                from[i]=startV;
+            }
+        }
+        //在所有未激活点中,找最小权值边激活
+        int count=0;
+        for(int i=0;i<elementNum-1;i++)
+        {
+            int point=-1;
+            int mini=Integer.MAX_VALUE;
+            for(int j=0;j<elementNum;j++)
+            {
+                if(cost[j]<mini&&mark[j]==0)
+                {
+                    point=j;
+                    mini=cost[j];
+                }
+            }
+            //激活节点与边
+            mark[point]=1;
+            cost[point]=mini;
+            from[point]=startV;
+            startV=point;
+            PrimEdge[count++]=new edge(from[point],point,cost[point]);
+            for(int j=0;j<elementNum;j++)
+            {
+                if(edge[point][j]<Integer.MAX_VALUE&&edge[point][j]!=0)
+                {
+                    cost[j]=edge[point][j];
+                    from[j]=point;
+                }
+            }
+        }
+        for(int i=0;i<elementNum-1;i++)
+        {
+            total+=PrimEdge[i].weight;
+            System.out.printf("[%s]----<%d>----[%s]\n",show[PrimEdge[i].tailIndex],PrimEdge[i].weight,show[PrimEdge[i].headIndex]);
+        }
+        System.out.println(total);
+
+    }
+
 
 
 
