@@ -260,6 +260,74 @@ public class MyMap
 
     }
 
+    public void Djikstra(int startV,int endV)
+    {
+        int[] dist=new int[elementNum];//当前能找到的最短路径
+        int[] mark=new int[elementNum];//是否找到最短路径
+        int[] path=new int[elementNum];//从哪个元素来的
+        for(int i=0;i<elementNum;i++)
+        {
+            dist[i]=Integer.MAX_VALUE;
+            mark[i]=0;
+            path[i]=-1;//一开始都没路径
+        }
+        //算法思想
+        //1.将激活节点的边权值与dist数组中对应点的权值进行比较,如果小,则更新
+        //2.找到dist数组中的最短路径,激活路径的对应节点,此时对应的最短路径就是该节点的最短路径
+        //3.重复第一步
+        //初始化更新
+        mark[startV]=1;
+        for(int i=0;i<elementNum;i++)
+        {
+
+            if(edge[startV][i]<Integer.MAX_VALUE&&edge[startV][i]!=0)
+            {
+                path[i]=startV;
+                dist[i]=edge[startV][i];
+            }
+        }
+        dist[startV]=0;
+        for(int i=0;i<elementNum-1;i++)
+        {
+            //找到dist中的最短路径就是到该节点的最短路径，不可能存在比他更短的路径并且还没访问的了
+            int mini=Integer.MAX_VALUE;
+            int point=-1;
+            for(int j=0;j<elementNum;j++)
+            {
+                if(dist[j]<mini&&mark[j]==0)
+                {
+                    mini=dist[j];
+                    point =j;
+                }
+            }
+            mark[point]=1;
+            //激活新的节点,并更新dist的值
+            for(int j=0;j<elementNum;j++)
+            {
+                //如果dist中到j节点的距离大于dist[point](最短距离)+point到j的距离,就说明找到了一条更短的路径
+                //这时候就需要更新dist数组了
+                if(edge[point][j]<Integer.MAX_VALUE&&dist[j]>edge[point][j]+dist[point]&&mark[j]==0)
+                {
+                    dist[j]=edge[point][j]+dist[point];
+                    path[j]=point;
+                }
+            }
+        }
+        int top=-1;
+        int[] stack=new int[elementNum];
+        System.out.println(dist[endV]);
+        for(int i=0;i<elementNum;i++)
+        {
+            if(endV==-1)break;
+
+            stack[++top]=endV;
+            endV=path[endV];
+        }
+       while(top!=-1)
+       {
+            System.out.printf("[%d]   ",stack[top--]);
+       }
+    }
 
 
 
