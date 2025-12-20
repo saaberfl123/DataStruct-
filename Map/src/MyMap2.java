@@ -119,6 +119,44 @@ public class MyMap2
         }
     }
 
+    /* 拓扑排序 */
+    //做事的先后问题
+    public void TopologicalSort()
+    {
+        //1.统计所有元素的入度
+        int[] inDegree=new int[HeadNum];
+        for(int i=0;i<HeadNum;i++)
+        {
+            edgeNode temp = MapHead[i].firstEdge;
+            while(temp!=null)
+            {
+                inDegree[temp.index]++;
+                temp=temp.next;
+            }
+        }
+        //2.一旦检测到入度为0的元素，放入缓存区
+        int[] stack=new int[HeadNum];
+        int top=-1;
+        for(int i=0;i<HeadNum;i++)
+        {
+            if(inDegree[i]==0)
+                stack[++top]=i;
+        }
+        //3.对缓存区的元素进行处理,处理一个元素,需要把他从缓存区内取出，进行打印输出处理，然后减去对应的入度,减的同时重复第二步，直到栈为空
+        while(top!=-1)
+        {
+            visitNode(stack[top]);
+            edgeNode temp = MapHead[stack[top--]].firstEdge;
+            while(temp!=null)
+            {
+                inDegree[temp.index]--;
+                if(inDegree[temp.index]==0)
+                    stack[++top]=temp.index;
+                temp=temp.next;
+            }
+        }
+    }
+
 
 
     public static void main(String[] args)

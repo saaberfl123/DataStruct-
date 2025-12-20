@@ -290,6 +290,8 @@ public class MyMap
         for(int i=0;i<elementNum-1;i++)
         {
             //找到dist中的最短路径就是到该节点的最短路径，不可能存在比他更短的路径并且还没访问的了
+            //就是在目前激活节点的情况下，是最优解了,而未激活的节点到原点的距离肯定比已激活的节点大
+            //不证明了......数学归纳法这一块
             int mini=Integer.MAX_VALUE;
             int point=-1;
             for(int j=0;j<elementNum;j++)
