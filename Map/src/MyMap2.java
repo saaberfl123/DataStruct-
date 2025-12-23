@@ -1,4 +1,4 @@
-import java.util.Map;
+import java.util.Arrays;
 
 /*
 邻接表
@@ -156,6 +156,90 @@ public class MyMap2
             }
         }
     }
+
+
+    /* 重要路径问题 */
+    public void KeyPath()
+    {
+        int[] ETV=new int[HeadNum];
+        int[] LTV=new int[HeadNum];
+        Arrays.fill(ETV,0);
+        //1.找到所有节点的ETV(事件最早发生时间) 等价于所有人到达该节点所需的时间
+        //(需要使用拓扑排序，这样才能直到这个节点的所有入度都被处理完毕了)
+        //对每一个入度为0的点进行处理的时候,都会寻找这个点的出度,并且删除对应的入度，
+        //同时,如果这个点到下个点的时间是所有点到下个点时间最长的话，那么他就是ETV
+        int[] inDegree=new int[HeadNum];
+        for(int i=0;i<HeadNum;i++)
+        {
+            edgeNode temp = MapHead[i].firstEdge;
+            while(temp!=null)
+            {
+                inDegree[temp.index]++;
+                temp=temp.next;
+            }
+        }
+        int[] stack=new int[HeadNum];
+        int top=-1;
+        for(int i=0;i<HeadNum;i++)
+        {
+            if(inDegree[i]==0)
+                stack[++top]=i;
+            //存的是元素的下标
+        }
+        //反转拓扑排序栈,为了计算LTV
+        int[] reverseStack=new int[HeadNum];
+        int reverseTop=-1;
+        while(top!=-1)
+        {
+            int nowNode=stack[top--];//暂存当前节点
+            reverseStack[++reverseTop]=nowNode;
+            edgeNode temp = MapHead[nowNode].firstEdge;
+            while(temp!=null)
+            {
+                inDegree[temp.index]--;
+                //如果当前路径的长度大于ETV中存的长度,更新ETV
+                if(ETV[nowNode]+temp.weight>ETV[temp.index])
+                    ETV[temp.index]=ETV[nowNode]+temp.weight;
+                if(inDegree[temp.index]==0)
+                    stack[++top]=temp.index;
+                temp=temp.next;
+            }
+        }
+        //如果有环直接return
+        if(reverseTop!=HeadNum-1)return;
+        //2.更新LTV,从最后一个节点起,如果该节点之后的某个节点的LTV减去对应边的权值是该节点之后所有点减去对应边权值最小的话，那么该边就是LTV
+        //(也就是这个家伙最多能拖多久而不会影响工期的意思)
+        int lastIndex=reverseStack[reverseTop--];
+        LTV[lastIndex]=ETV[lastIndex];
+        Arrays.fill(LTV,LTV[lastIndex]);
+        while(reverseTop!=-1)
+        {
+            int nowNode=reverseStack[reverseTop--];
+            edgeNode temp = MapHead[nowNode].firstEdge;
+            while(temp!=null)
+            {
+                if(LTV[temp.index]-temp.weight<LTV[nowNode])
+                    LTV[nowNode]=LTV[temp.index]-temp.weight;
+                temp=temp.next;
+            }
+        }
+        //3.更新ETE和LTE
+        //ETE是边最早发生时间,LTE是边最晚发生时间 ETE就是ETV LTE就是下个顶点的LTV-权值
+        //直接计算是否是关键路径 ETE LTE 是否相等
+        for(int i=0;i<HeadNum;i++)
+        {
+            edgeNode temp = MapHead[i].firstEdge;
+            while(temp!=null)
+            {
+                if(ETV[i]==LTV[temp.index]-temp.weight)
+                    System.out.printf("<%d>---%d---<%d>\n",i,temp.weight,temp.index);
+                temp=temp.next;
+            }
+        }
+    }
+
+
+
 
 
 
