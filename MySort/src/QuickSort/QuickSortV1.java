@@ -1,8 +1,9 @@
 package QuickSort;
 import SortHelper.*;
-import java.util.Random;
 
-/* 快排双边查找法(分治) */
+/* 快排双边查找法(分治)
+   非常严重的缺点,容易爆栈
+*/
 public class QuickSortV1 implements SortMethod
 {
     public static void innerQuickSort(int[] arr,int startIndex, int endIndex)
